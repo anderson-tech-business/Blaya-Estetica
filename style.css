@@ -157,4 +157,4 @@ footer .demo-note{font-size:10.5px;margin-top:14px;opacity:.85}
 .page{min-height:100vh;display:flex;flex-direction:column}
 .page .sh-body{padding-bottom:130px}
 .page .sh-foot{position:fixed}
-a.x{display:grid;place-items:center;text-decoration:none}
+a.x{color:var(--rose-d);display:grid;place-items:center;text-decoration:none}

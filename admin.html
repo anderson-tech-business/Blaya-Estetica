@@ -99,7 +99,7 @@ function render(){
     <div class="acts"><button data-a="confirmado" data-id="${b.id}">Confirmar</button><button data-a="cancelado" data-id="${b.id}">Cancelar</button></div></div>
     <span class="st ${b.status}">${b.status}</span></div>`}).join(''):'<p class="empty">Nenhum agendamento aqui.</p>';
   const cnt={};act.forEach(b=>cnt[b.svc]=(cnt[b.svc]||0)+1);const mx=Math.max(1,...Object.values(cnt));
-  bars.innerHTML=SERVICES.map(s=>`<div class="bar"><span>${s.name}</span><i style="width:${(cnt[s.id]||0)/mx*100}%"></i><em>${cnt[s.id]||0}</em></div>`).join('');
+  bars.innerHTML=SERVICES.map(s=>`<div class="bar"><span>${s.name}</span><div style="flex:1"><i style="width:${(cnt[s.id]||0)/mx*100}%"></i></div><em>${cnt[s.id]||0}</em></div>`).join('');
 }
 tabs.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()};
 list.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const L=all();const it=L.find(x=>String(x.id)===b.dataset.id);it.status=b.dataset.a;save(L);render()};
