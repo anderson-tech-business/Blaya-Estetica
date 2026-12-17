@@ -23,7 +23,7 @@
 // state
 const st={svc:null,day:null,time:null,name:'',phone:''};
 const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d});
-function soldOut(di,t){if(loadBookings().some(b=>new Date(b.date).toDateString()===days[di].toDateString()&&b.time===t))return true;const k=(di*7+TIMES.indexOf(t)*3+(st.svc?st.svc.length:0))%5;
+function soldOut(di,t){if(DEMO&&di===1&&t==='14:00')return false;if(loadBookings().some(b=>new Date(b.date).toDateString()===days[di].toDateString()&&b.time===t))return true;const k=(di*7+TIMES.indexOf(t)*3+(st.svc?st.svc.length:0))%5;
   if(di===1&&t==='14:00')return false; return k===0||k===3||(di===0&&TIMES.indexOf(t)<4)}
 const fmtDay=d=>`${WDL[d.getDay()]}, ${d.getDate()} de ${MON[d.getMonth()]}`;
 const shortDay=(d,i)=>i===0?'hoje':i===1?'amanhã':`${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`;
