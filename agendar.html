@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agendar horário · Débora Blaya Estética Avançada</title>
+<meta name="description" content="Biomedicina estética desde 2011 no Tatuapé. Veja preços e agende online em 1 minuto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body style="padding-bottom:0">
+<div class="page">
+  <div class="sh-head" style="position:sticky;top:0;background:var(--bg);z-index:5"><a class="x" id="close" href="index.html" aria-label="Voltar">←</a><h3 id="shTitle">Agendar horário</h3><span class="lock">🔒</span></div>
+  <div class="steps"><i></i><i></i><i></i></div>
+  <div class="sh-body" id="body"></div>
+  <div class="sh-foot" id="foot"></div>
+</div>
+<div id="cursor"></div>
+<script src="app.js"></script>
+<script>
+// state
+const st={svc:null,day:null,time:null,name:'',phone:''};
+const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d});
+function soldOut(di,t){if(loadBookings().some(b=>new Date(b.date).toDateString()===days[di].toDateString()&&b.time===t))return true;const k=(di*7+TIMES.indexOf(t)*3+(st.svc?st.svc.length:0))%5;
+  if(di===1&&t==='14:00')return false; return k===0||k===3||(di===0&&TIMES.indexOf(t)<4)}
+const fmtDay=d=>`${WDL[d.getDay()]}, ${d.getDate()} de ${MON[d.getMonth()]}`;
+const shortDay=(d,i)=>i===0?'hoje':i===1?'amanhã':`${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`;
+
+const body=document.getElementById('body'),foot=document.getElementById('foot');
+const bars=[...document.querySelectorAll('.steps i')];
+function close(){location.href='index.html'}
+function prog(n,title){scrollTo(0,0);bars.forEach((b,i)=>b.classList.toggle('on',i<n));document.getElementById('shTitle').textContent=title;}
+function chosenHTML(){const s=st.svc;return `<div class="chosen"><div class="ico">${ICONS[s.icon]}</div><div><b>${s.name}</b><span>⏱ ${s.dur} · a partir de ${brl(s.price)}</span></div><div class="ok">✓</div></div>`}
+
+function step1(){prog(1,'1. Escolha o serviço');
+  body.innerHTML='<div class="label">Serviços</div>'+SERVICES.map(s=>`<button class="chosen" style="width:100%;margin-bottom:10px;border-color:var(--line);text-align:left" data-pick="${s.id}"><div class="ico">${ICONS[s.icon]}</div><div><b>${s.name}</b><span>⏱ ${s.dur} · a partir de ${brl(s.price)}</span></div></button>`).join('');
+  foot.innerHTML='<p class="hint" style="margin:0">Toque em um serviço para continuar</p>';
+  body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{st.svc=SERVICES.find(s=>s.id===b.dataset.pick);step2()})}
+
+function step2(){prog(2,'2. Data e horário');
+  body.innerHTML=`<div class="label">Serviço escolhido</div>${chosenHTML()}
+   <div class="label">Próximos 7 dias</div><div class="days">${days.map((d,i)=>`<button class="day" data-d="${i}"><small>${shortDay(d,i)==='hoje'||shortDay(d,i)==='amanhã'?shortDay(d,i):WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('')}</div>
+   <div id="slotsWrap"></div>`;
+  foot.innerHTML='<button class="btn btn-main" id="next" disabled>Continuar</button>';
+  body.querySelectorAll('.day').forEach(b=>b.onclick=()=>{st.day=+b.dataset.d;st.time=null;
+    body.querySelectorAll('.day').forEach(x=>x.classList.toggle('sel',x===b));renderSlots()});
+  document.getElementById('next').onclick=step3}
+function renderSlots(){const w=document.getElementById('slotsWrap');
+  w.innerHTML=`<div class="label">Horários · ${fmtDay(days[st.day])}</div><div class="slots">${TIMES.map(t=>`<button class="slot ${soldOut(st.day,t)?'off':''}" data-t="${t}">${t}</button>`).join('')}</div>
+  <div class="legend"><span>Disponível</span><span class="o">Esgotado</span></div>`;
+  w.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{st.time=b.dataset.t;w.querySelectorAll('.slot').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('next').disabled=false});
+  document.getElementById('next').disabled=true}
+
+function step3(){prog(3,'3. Seus dados');
+  body.innerHTML=`<dl class="summary"><div><dt>Serviço</dt><dd>${st.svc.name}</dd></div><div><dt>Data</dt><dd>${fmtDay(days[st.day])}</dd></div><div><dt>Horário</dt><dd>${st.time}</dd></div><div><dt>Valor</dt><dd>a partir de ${brl(st.svc.price)}</dd></div></dl>
+   <div class="label">Para confirmar</div>
+   <label class="field"><span>Seu nome</span><input id="nm" autocomplete="given-name" placeholder="Como podemos te chamar?"></label>
+   <label class="field"><span>WhatsApp</span><input id="ph" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+   <p class="hint">Você recebe a confirmação e um lembrete na véspera pelo WhatsApp.</p>`;
+  foot.innerHTML='<button class="btn btn-main" id="conf" disabled>Confirmar</button>';
+  const nm=document.getElementById('nm'),ph=document.getElementById('ph'),cf=document.getElementById('conf');
+  const chk=()=>{cf.disabled=!(nm.value.trim()&&ph.value.replace(/\D/g,'').length>=10)};
+  ph.oninput=()=>{let v=ph.value.replace(/\D/g,'').slice(0,11);ph.value=v.length>6?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:v.length>2?`(${v.slice(0,2)}) ${v.slice(2)}`:v;chk()};
+  nm.oninput=chk;
+  cf.onclick=()=>{st.name=nm.value.trim().split(' ')[0];st.phone=ph.value;saveBooking({id:Date.now(),svc:st.svc.id,name:nm.value.trim(),phone:ph.value,date:days[st.day].toISOString(),time:st.time,price:st.svc.price,status:'confirmado',created:new Date().toISOString()});success()}}
+
+function success(){prog(3,'Tudo certo!');
+  const d=days[st.day],dl=`${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`,s=st.svc.name.toLowerCase();
+  body.innerHTML=`<div class="success"><div class="check">✓</div><h2>Horário confirmado ✓</h2><p>Te esperamos, ${st.name}!</p>
+   <dl class="summary"><div><dt>Serviço</dt><dd>${st.svc.name}</dd></div><div><dt>Data</dt><dd>${fmtDay(d)}</dd></div><div><dt>Hora</dt><dd>${st.time}</dd></div><div><dt>Endereço</dt><dd>Rua Monte Serrat, 868, sala 01 – Tatuapé</dd></div></dl>
+   <div class="wa" id="wa"><div class="wa-top"><i></i><div><b>Débora Blaya Estética</b><small>WhatsApp · mensagens automáticas</small></div></div>
+    <div class="tagw"><span class="tag">Agora</span></div>
+    <div class="bubble" id="m1">Oi, ${st.name}! Seu horário de ${s} está confirmado para ${dl} às ${st.time}. 📍 Rua Monte Serrat, 868 – Tatuapé<time>agora ✓✓</time></div>
+    <div class="tagw"><span class="tag">Véspera · 1 dia antes</span></div>
+    <div id="tp" class="typing" style="display:none;float:right"><i></i><i></i><i></i></div><div style="clear:both"></div>
+    <div class="bubble" id="m2">Lembrete: amanhã às ${st.time} você tem ${s} com a Débora. Responda 1 para confirmar ou 2 para remarcar.<time>18:00 ✓✓</time></div>
+   </div></div>`;
+  foot.innerHTML='<button class="btn btn-ghost" id="done">Voltar ao site</button>';
+  document.getElementById('done').onclick=close;
+  setTimeout(()=>document.getElementById('m1').classList.add('show'),700);
+  setTimeout(()=>{document.getElementById('tp').style.display='inline-flex'},1700);
+  setTimeout(()=>{document.getElementById('tp').style.display='none';document.getElementById('m2').classList.add('show')},3000)}
+
+
+const q=new URLSearchParams(location.search).get('svc');
+st.svc=q?SERVICES.find(s=>s.id===q):null; st.svc?step2():step1();
+document.getElementById('close').onclick=close;
+const scrollPageTo=el=>{scrollTo({top:el.getBoundingClientRect().top+scrollY-120,behavior:'smooth'});return wait(800)};
+if(DEMO)(async()=>{const {cur,tap}=demoCursor();
+  await wait(1200);
+  await tap(body.querySelector('.day[data-d="1"]')); await wait(500);
+  const slot=body.querySelector('.slot[data-t="14:00"]'); await scrollPageTo(slot); await tap(slot); await wait(700);
+  await tap(document.getElementById('next')); await wait(900);
+  const nm=document.getElementById('nm'); await tap(nm); for(const c of 'Mariana'){nm.value+=c;nm.dispatchEvent(new Event('input'));await wait(110)}
+  const ph=document.getElementById('ph'); await tap(ph); ph.value=''; for(const c of '11987654321'){ph.value+=c;ph.dispatchEvent(new Event('input'));await wait(70)}
+  nm.blur();ph.blur(); await wait(400);
+  await tap(document.getElementById('conf')); await wait(1800);
+  await scrollPageTo(document.getElementById('wa')); await wait(1500);
+  cur.style.left='50%';cur.style.top='88%';await wait(1000);
+  scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+})();
+</script>
+</body>
+</html>

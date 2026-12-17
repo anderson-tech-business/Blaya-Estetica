@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Painel · Débora Blaya Estética Avançada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:30px}
+.wrap{max-width:980px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.kpi small{font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-family:"Playfair Display",serif;font-size:28px;font-weight:500;color:var(--rose-d)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:18px}
+.panel h2{font-size:20px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{padding:7px 14px;border-radius:999px;font-size:13px;background:var(--nude)}
+.tabs button.on{background:var(--rose);color:#fff}
+.item{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border:0}
+.when{text-align:center;background:var(--bg);border-radius:12px;padding:6px 0}
+.when b{display:block;font-size:15px}.when small{font-size:11px;color:var(--muted)}
+.who b{display:block;font-size:14.5px}.who span{font-size:12.5px;color:var(--muted)}
+.st{font-size:11.5px;font-weight:600;border-radius:999px;padding:4px 10px}
+.st.confirmado{background:#E4F6EA;color:#1E7A43}.st.pendente{background:#FFF3DA;color:#9A6B00}.st.cancelado{background:#F4E4E2;color:#A44}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts button{font-size:11.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;margin:9px 0}
+.bar span{width:130px;flex:none}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--rose)}
+.bar em{font-style:normal;color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:14px;padding:16px 0;text-align:center}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><i>D</i>Painel da clínica</div>
+  <a class="lock" href="index.html">Ver site →</a>
+</div></header>
+<main class="wrap">
+  <div class="kpis">
+    <div class="kpi"><small>Hoje</small><b id="kHoje">0</b></div>
+    <div class="kpi"><small>Próximos 7 dias</small><b id="kSemana">0</b></div>
+    <div class="kpi"><small>Faturamento previsto</small><b id="kFat">R$ 0</b></div>
+    <div class="kpi"><small>Lembretes enviados</small><b id="kLemb">0</b></div>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h2>Agenda</h2>
+      <div class="tabs" id="tabs"><button data-f="todos" class="on">Todos</button><button data-f="hoje">Hoje</button><button data-f="amanha">Amanhã</button><button data-f="online">Agendados no site</button></div>
+      <div id="list"></div>
+    </div>
+    <div>
+      <div class="panel"><h2>Serviços mais agendados</h2><div id="bars"></div></div>
+      <div class="panel"><h2>WhatsApp automático</h2>
+        <p style="font-size:13.5px;color:var(--muted)">Confirmação imediata e lembrete na véspera às 18h. Respostas “2” aparecem aqui como pendentes para remarcar.</p>
+        <div class="tabs" style="margin:12px 0 0"><button id="reset">Restaurar dados de exemplo</button></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">Demonstração · dados salvos apenas neste navegador · Valores ilustrativos – demonstração</p>
+</main>
+<script src="app.js"></script>
+<script>
+const day0=new Date();day0.setHours(0,0,0,0);
+const dOff=n=>{const d=new Date(day0);d.setDate(d.getDate()+n);return d.toISOString()};
+const SEED=[
+ {svc:'harm',name:'Camila Rocha',time:'10:00',d:0,status:'confirmado'},
+ {svc:'sobr',name:'Juliana Prado',time:'15:00',d:0,status:'confirmado'},
+ {svc:'tric',name:'Renata Alves',time:'09:00',d:1,status:'pendente'},
+ {svc:'cil',name:'Beatriz Lima',time:'16:00',d:1,status:'confirmado'},
+ {svc:'corp',name:'Fernanda Souza',time:'11:00',d:2,status:'confirmado'},
+ {svc:'limp',name:'Patrícia Gomes',time:'13:00',d:3,status:'confirmado'},
+ {svc:'harm',name:'Larissa Melo',time:'17:00',d:4,status:'cancelado'}
+].map((b,i)=>({id:i+1,svc:b.svc,name:b.name,phone:'(11) 9xxxx-xxxx',date:dOff(b.d),time:b.time,price:SERVICES.find(s=>s.id===b.svc).price,status:b.status,seed:true}));
+const SEED_KEY='blaya_seed';
+function all(){return [...JSON.parse(localStorage.getItem(SEED_KEY)||'null')||SEED,...loadBookings()]}
+function save(list){localStorage.setItem(SEED_KEY,JSON.stringify(list.filter(b=>b.seed)));localStorage.setItem(STORE,JSON.stringify(list.filter(b=>!b.seed)))}
+let filter='todos';
+const dd=iso=>{const d=new Date(iso);return Math.round((d-day0)/864e5)};
+function render(){
+  const L=all().sort((a,b)=>new Date(a.date)-new Date(b.date)||a.time.localeCompare(b.time));
+  const act=L.filter(b=>b.status!=='cancelado');
+  kHoje.textContent=act.filter(b=>dd(b.date)===0).length;
+  kSemana.textContent=act.filter(b=>dd(b.date)>=0&&dd(b.date)<7).length;
+  kFat.textContent='R$ '+act.reduce((s,b)=>s+b.price,0).toLocaleString('pt-BR');
+  kLemb.textContent=act.filter(b=>dd(b.date)<=1).length;
+  const F=L.filter(b=>filter==='todos'||(filter==='hoje'&&dd(b.date)===0)||(filter==='amanha'&&dd(b.date)===1)||(filter==='online'&&!b.seed));
+  list.innerHTML=F.length?F.map(b=>{const s=SERVICES.find(x=>x.id===b.svc),d=new Date(b.date),n=dd(b.date);
+    return `<div class="item"><div class="when"><b>${b.time}</b><small>${n===0?'hoje':n===1?'amanhã':d.getDate()+'/'+String(d.getMonth()+1).padStart(2,'0')}</small></div>
+    <div class="who"><b>${b.name}${b.seed?'':' <span style="color:var(--gold)">● site</span>'}</b><span>${s.name} · R$ ${b.price} · ${b.phone}</span>
+    <div class="acts"><button data-a="confirmado" data-id="${b.id}">Confirmar</button><button data-a="cancelado" data-id="${b.id}">Cancelar</button></div></div>
+    <span class="st ${b.status}">${b.status}</span></div>`}).join(''):'<p class="empty">Nenhum agendamento aqui.</p>';
+  const cnt={};act.forEach(b=>cnt[b.svc]=(cnt[b.svc]||0)+1);const mx=Math.max(1,...Object.values(cnt));
+  bars.innerHTML=SERVICES.map(s=>`<div class="bar"><span>${s.name}</span><i style="width:${(cnt[s.id]||0)/mx*100}%"></i><em>${cnt[s.id]||0}</em></div>`).join('');
+}
+tabs.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()};
+list.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const L=all();const it=L.find(x=>String(x.id)===b.dataset.id);it.status=b.dataset.a;save(L);render()};
+reset.onclick=()=>{localStorage.removeItem(SEED_KEY);localStorage.removeItem(STORE);render()};
+addEventListener('storage',render);
+render();
+</script>
+</body>
+</html>
